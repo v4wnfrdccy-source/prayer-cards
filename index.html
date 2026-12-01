@@ -235,6 +235,11 @@
   .prow .ptt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
   .prow .pck { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; color: transparent; flex: none; }
   .prow[aria-pressed="true"] .pck { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .tilewrap { position: relative; min-width: 0; }
+  .tilewrap .tile { width: 100%; }
+  .pin { position: absolute; top: 6px; left: 6px; z-index: 2; width: 36px; height: 36px; border-radius: 50%; background: rgba(10, 12, 20, .55); color: #fff; display: grid; place-items: center; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .pin[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .pin[aria-pressed="true"] svg { fill: currentColor; }
   @media (prefers-reduced-motion: reduce) { .inner { transition-duration: .01s; } }
 </style>
 </head>
@@ -364,7 +369,8 @@
     x: '<path d="m6 6 12 12M18 6 6 18"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
-    chart: '<path d="M5 20V11M12 20V4M19 20v-6"/>'
+    chart: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
+    pin: '<path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/>'
   };
   const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 
@@ -563,9 +569,11 @@
     $('#emNew').onclick = () => openEditor(null);
     const b = $('#emCat'); if (b) b.onclick = () => go('catalog');
   }
-  function filtered() {
+  function filtered() { return filteredRaw().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)); }
+  function filteredRaw() {
     const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean), nowD = new Date();
     return cards.filter(c => {
+      if (filt === 'pinned' && !c.pinned) return false;
       if (filt === 'today' && !onDay(c, nowD)) return false;
       if (filt === 'none' && isScheduled(c)) return false;
       if (filt.startsWith('tag:') && !(c.tags || []).includes(filt.slice(4))) return false;
@@ -575,17 +583,22 @@
   }
   function renderCatalog() {
     const tags = [...new Set(cards.flatMap(c => c.tags || []))].sort();
-    const chips = [['all', 'All'], ['today', 'Today'], ['none', 'Unscheduled'], ...tags.map(t => ['tag:' + t, '#' + t])];
+    const chips = [['all', 'All'], ['pinned', 'Pinned'], ['today', 'Today'], ['none', 'Unscheduled'], ...tags.map(t => ['tag:' + t, '#' + t])];
     if (!chips.some(c => c[0] === filt)) filt = 'all';
     $('#chips').innerHTML = chips.map(([k, l]) => `<button class="chip" data-k="${esc(k)}" aria-pressed="${k === filt}">${esc(l)}</button>`).join('');
     const list = filtered();
     $('#countLine').textContent = (q || filt !== 'all') ? `${list.length} of ${cards.length} shown` : '';
-    $('#grid').innerHTML = list.length ? list.map(c => `<button class="tile" data-id="${c.id}"><div class="thumb" style="${c.thumb || c.img ? '' : coverStyle(c)}">${c.thumb || c.img ? `<img src="${c.thumb || c.img}" alt="" loading="lazy" style="object-fit:${c.fit === 'contain' ? 'contain' : 'cover'}">` : ''}${!(c.thumb || c.img) || c.titleOnFront ? `<span>${esc(c.title)}</span>` : ''}</div><div class="t">${esc(c.title)}</div><div class="s">${esc(schedLabel(c))}</div></button>`).join('')
+    $('#grid').innerHTML = list.length ? list.map(c => `<div class="tilewrap"><button class="pin" data-pin="${c.id}" aria-pressed="${!!c.pinned}" aria-label="${c.pinned ? 'Unpin' : 'Pin'} ${esc(c.title)}">${ic('pin', 16)}</button><button class="tile" data-id="${c.id}"><div class="thumb" style="${c.thumb || c.img ? '' : coverStyle(c)}">${c.thumb || c.img ? `<img src="${c.thumb || c.img}" alt="" loading="lazy" style="object-fit:${c.fit === 'contain' ? 'contain' : 'cover'}">` : ''}${!(c.thumb || c.img) || c.titleOnFront ? `<span>${esc(c.title)}</span>` : ''}</div><div class="t">${esc(c.title)}</div><div class="s">${esc(schedLabel(c))}</div></button></div>`).join('')
       : `<div class="empty" style="grid-column:1/-1"><h2>${cards.length ? 'No matches' : 'No cards yet'}</h2><p>${cards.length ? 'Try a different word or clear the filter.' : 'Tap New to add your first card.'}</p></div>`;
   }
   $('#chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { filt = b.dataset.k; renderCatalog(); } });
   $('#q').addEventListener('input', e => { q = e.target.value; renderCatalog(); });
-  $('#grid').addEventListener('click', e => {
+  $('#grid').addEventListener('click', async e => {
+    const pn = e.target.closest('.pin');
+    if (pn) {
+      const c = cards.find(x => x.id === pn.dataset.pin); if (!c) return;
+      c.pinned = !c.pinned; await persist('cards', c); renderCatalog(); toast(c.pinned ? 'Pinned to the top.' : 'Unpinned.'); return;
+    }
     const t = e.target.closest('.tile'); if (!t) return;
     const list = filtered(); viewerIds = list.map(c => c.id);
     openViewer(list, list.findIndex(c => c.id === t.dataset.id));
