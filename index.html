@@ -82,8 +82,8 @@
   main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
-  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px; margin-block: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
-  .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 4px; border-radius: 13px; color: var(--muted); font-size: .72rem; font-weight: 500; }
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 6px; margin-block: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 2px; border-radius: 13px; color: var(--muted); font-size: .66rem; font-weight: 500; }
   .tab[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
   .tab.add { color: var(--accent-ink); background: var(--accent); }
 
@@ -145,7 +145,7 @@
 
   /* Sheets */
   .overlay { position: fixed; inset: 0; z-index: 20; background: var(--bg); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-  #editor, #intEditor { z-index: 30; } #backup { z-index: 40; }
+  #editor, #intEditor { z-index: 30; } #backup { z-index: 40; } #cpick { z-index: 50; }
   .overlay > .inner-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: 560px; margin: 0 auto; }
   .obar { display: flex; align-items: center; justify-content: space-between; min-height: 56px; gap: 8px; }
   .obar h2 { font-family: var(--serif); font-weight: 500; font-size: 1.3rem; margin: 0; }
@@ -240,6 +240,35 @@
   .pin { position: absolute; top: 6px; left: 6px; z-index: 2; width: 36px; height: 36px; border-radius: 50%; background: rgba(10, 12, 20, .55); color: #fff; display: grid; place-items: center; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
   .pin[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
   .pin[aria-pressed="true"] svg { fill: currentColor; }
+  .hero { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px 16px; text-align: center; }
+  .hero b { display: block; font-family: var(--serif); font-weight: 500; font-size: 3.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+  .hero span { display: block; color: var(--muted); font-size: .9rem; margin-top: 8px; }
+  .hero small { display: block; font-size: .85rem; margin-top: 10px; }
+  .tiles3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .tiles3 .stile { padding: 10px 12px; } .tiles3 .stile b { font-size: 1.6rem; }
+  .big { width: 100%; padding: 15px; font-size: 1.05rem; border-radius: 14px; margin-top: 14px; }
+  .addrow { display: flex; gap: 8px; margin-bottom: 10px; }
+  .addrow input { flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; font-size: 16px; }
+  .crow { display: flex; align-items: flex-start; gap: 6px; padding: 10px 6px 10px 12px; border-top: 1px solid var(--line); }
+  .crow:first-child { border-top: 0; }
+  .crow .ct { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; font-size: .95rem; padding-top: 5px; }
+  .crow .ci { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: var(--muted); flex: none; }
+  .crow .einput { flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 16px; }
+  .slotrow { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--line); }
+  .slotrow:first-child { border-top: 0; }
+  .slotrow .sl { flex: 1; min-width: 0; }
+  .slotrow .sl b { display: block; font-size: .74rem; color: var(--muted); font-weight: 600; }
+  .slotrow .sl span { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  details.arch { border-top: 1px solid var(--line); }
+  details.arch:first-child { border-top: 0; }
+  details.arch summary { display: flex; justify-content: space-between; gap: 10px; padding: 12px; cursor: pointer; list-style: none; font-weight: 500; font-size: .9rem; }
+  details.arch summary::-webkit-details-marker { display: none; }
+  details.arch .l { color: var(--muted); font-size: .78rem; font-weight: 400; flex: none; }
+  .abody { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .abody ul { margin: 0; padding-left: 18px; font-size: .9rem; } .abody li { margin-bottom: 4px; overflow-wrap: anywhere; }
+  .cfactions { display: flex; flex-direction: column; align-items: center; padding-top: 12px; }
+  .cfpanel { margin-bottom: 8px; max-height: 38%; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; flex: none; }
+  .cfpanel .crow .ct { padding-top: 0; }
   @media (prefers-reduced-motion: reduce) { .inner { transition-duration: .01s; } }
 </style>
 </head>
@@ -266,6 +295,9 @@
       <div class="chips" id="lchips" style="padding-bottom:10px"></div>
       <div class="scroll"><div class="minis" id="minis"></div></div>
     </section>
+    <section id="vConf" class="view" hidden>
+      <div class="scroll" id="confBody"></div>
+    </section>
     <section id="vStats" class="view" hidden>
       <div class="scroll" id="statsBody"></div>
     </section>
@@ -273,6 +305,7 @@
   <nav class="tabs" aria-label="Main">
     <button class="tab" id="tabToday"></button>
     <button class="tab" id="tabList"></button>
+    <button class="tab" id="tabConf"></button>
     <button class="tab" id="tabCatalog"></button>
     <button class="tab" id="tabStats"></button>
   </nav>
@@ -322,6 +355,26 @@
         <button class="btn" type="button" id="addCal">Add this reminder to calendar</button>
       </fieldset>
       <button class="btn danger" type="button" id="edDelete" hidden>Delete card</button>
+    </div>
+  </div>
+</div>
+
+<div id="confFlow" class="overlay" hidden role="dialog" aria-modal="true" aria-label="Confession">
+  <div class="inner-wrap">
+    <div class="vtop"><button class="txtbtn" id="cfClose">Close</button><span class="t" id="cfStep"></span><button class="txtbtn strong" id="cfList">My list</button></div>
+    <div class="cfpanel" id="cfPanel" hidden></div>
+    <div id="cfDeck" class="deck"></div>
+    <div id="cfEmpty" class="empty" hidden></div>
+    <div class="cfactions"><button class="btn primary big" id="cfNext" style="margin-top:0"></button><button class="txtbtn" id="cfUndo" hidden>Undo: put my list back</button></div>
+  </div>
+</div>
+
+<div id="cpick" class="overlay" hidden role="dialog" aria-modal="true" aria-label="Choose a card">
+  <div class="inner-wrap">
+    <div class="obar"><button class="txtbtn" id="cpCancel">Cancel</button><h2 id="cpHead">Choose a card</h2><button class="txtbtn" id="cpClear">Clear</button></div>
+    <div class="obody">
+      <div class="search"><input id="cpSearch" type="search" placeholder="Search your catalog" autocomplete="off" aria-label="Search cards"></div>
+      <div class="picklist" id="cpList" style="max-height:none"></div>
     </div>
   </div>
 </div>
@@ -377,16 +430,17 @@
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
     chart: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
+    cross: '<path d="M12 3v18M6.5 8.5h11"/>',
     pin: '<path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/>'
   };
   const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 
   /* ---------- storage (IndexedDB, with in-memory fallback) ---------- */
   let db = null;
-  const STORES = ['cards', 'log', 'intentions'];
+  const STORES = ['cards', 'log', 'intentions', 'citems', 'cdone', 'meta'];
   const idb = {
     open: () => new Promise((res, rej) => {
-      const r = indexedDB.open('prayer-cards', 2);
+      const r = indexedDB.open('prayer-cards', 3);
       r.onupgradeneeded = () => { STORES.forEach(s => { if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); }); };
       r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
     }),
@@ -397,7 +451,7 @@
   async function persist(s, c) { if (!db) return; try { await idb.put(s, c); } catch (e) { toast('Could not save to this browser.'); } }
   async function unpersist(s, id) { if (!db) return; try { await idb.del(s, id); } catch (e) {} }
 
-  let cards = [], log = [], ints = [];
+  let cards = [], log = [], ints = [], citems = [], cdone = [], conf = { id: 'conf-settings', before: '', contrition: '', after: '' };
   const sortCards = () => cards.sort((a, b) => (a.created || 0) - (b.created || 0));
 
   const SAMPLES = [
@@ -450,6 +504,7 @@
       <div class="deckbar"><button class="rb prev" aria-label="Previous card">${ic('left')}</button><div class="mid"><span class="count"></span><button class="rb edit" aria-label="Edit this card">${ic('edit', 18)}</button></div><button class="rb next" aria-label="Next card">${ic('right')}</button></div>
       <p class="hint">Tap the card to turn it over. Swipe to move through the stack.</p>`;
     const slot = $('.slot', root), count = $('.count', root), g1 = $('.g1', root), g2 = $('.g2', root), prev = $('.prev', root), next = $('.next', root), pb = $('.praybtn', root);
+    if (opts.single) $('.deckbar', root).hidden = true;
     let list = [], i = 0, el = null, busy = false;
 
     function show(dir = 0) {
@@ -541,7 +596,8 @@
   } });
   const todayList = () => cards.filter(c => onDay(c, viewDate));
   const open = id => !$('#' + id).hidden;
-  function syncActive() { active = open('viewer') ? vdeck : (view === 'today' ? today : null); }
+  const cfdeck = Deck($('#cfDeck'), { single: true });
+  function syncActive() { active = open('confFlow') ? cfdeck : open('viewer') ? vdeck : (view === 'today' ? today : null); }
 
   function dayName(d) {
     const t = new Date(); t.setHours(0, 0, 0, 0); const x = new Date(d); x.setHours(0, 0, 0, 0);
@@ -563,6 +619,9 @@
       const o = ints.filter(x => !x.answered).length;
       t.innerHTML = `<div><h1>Prayer list</h1><div class="sub">${o} open · ${ints.length - o} answered</div></div><button class="rb" id="newInt" aria-label="New prayer request">${ic('plus')}</button>`;
       $('#newInt').onclick = () => openIntEditor(null);
+    } else if (view === 'confession') {
+      const l = lastConf(), n = l ? daysSince(l.date) : 0;
+      t.innerHTML = `<div><h1>Confession</h1><div class="sub">${l ? (n === 0 ? 'Last confession: today' : `Last confession ${n} ${n === 1 ? 'day' : 'days'} ago`) : 'No confession recorded yet'}</div></div>`;
     } else {
       const first = log.length ? log.map(l => l.date).sort()[0] : '';
       t.innerHTML = `<div><h1>Stats</h1><div class="sub">${first ? 'Since ' + esc(fmtDate(first)) : 'Your prayer log'}</div></div>`;
@@ -613,9 +672,9 @@
     openViewer(list, list.findIndex(c => c.id === t.dataset.id));
   });
 
-  const VIEWS = { today: '#vToday', list: '#vList', catalog: '#vCatalog', stats: '#vStats' };
-  const TABS = { today: ['#tabToday', 'today', 'Today'], list: ['#tabList', 'list', 'Prayer list'], catalog: ['#tabCatalog', 'grid', 'Catalog'], stats: ['#tabStats', 'chart', 'Stats'] };
-  function renderCurrent() { if (view === 'today') renderToday(true); else if (view === 'catalog') renderCatalog(); else if (view === 'list') renderList(); else renderStats(); }
+  const VIEWS = { today: '#vToday', list: '#vList', confession: '#vConf', catalog: '#vCatalog', stats: '#vStats' };
+  const TABS = { today: ['#tabToday', 'today', 'Today'], list: ['#tabList', 'list', 'Prayer list'], confession: ['#tabConf', 'cross', 'Confession'], catalog: ['#tabCatalog', 'grid', 'Catalog'], stats: ['#tabStats', 'chart', 'Stats'] };
+  function renderCurrent() { if (view === 'today') renderToday(true); else if (view === 'catalog') renderCatalog(); else if (view === 'list') renderList(); else if (view === 'confession') renderConf(); else renderStats(); }
   function go(v) {
     view = v;
     for (const k in VIEWS) { $(VIEWS[k]).hidden = k !== v; $(TABS[k][0]).setAttribute('aria-current', k === v ? 'page' : 'false'); }
@@ -851,20 +910,136 @@
   };
   $('#remAll').onclick = () => exportICS(cards);
 
+  /* ---------- confession ---------- */
+  const longDate = s => parseISO(s).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const daysSince = s => { const t0 = new Date(); t0.setHours(0, 0, 0, 0); return Math.max(0, Math.round((t0 - parseISO(s)) / 864e5)); };
+  const byDateDesc = (a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : b.ts - a.ts;
+  function lastConf() { return cdone.slice().sort(byDateDesc)[0]; }
+  const CSLOTS = [['before', 'Prayer before confession'], ['contrition', 'Act of contrition'], ['after', 'Prayer after confession']];
+  function renderConf() {
+    const arch = cdone.slice().sort(byDateDesc), last = arch[0], asc = arch.slice().reverse();
+    let avg = '—'; if (asc.length > 1) avg = Math.round((parseISO(asc[asc.length - 1].date) - parseISO(asc[0].date)) / 864e5 / (asc.length - 1));
+    const n = last ? daysSince(last.date) : 0;
+    const hero = last ? `<div class="hero"><b>${n === 0 ? 'Today' : n}</b><span>${n === 0 ? 'You went to confession' : `${n === 1 ? 'day' : 'days'} since your last confession`}</span><small>${esc(longDate(last.date))}</small></div>`
+      : '<div class="hero"><b>—</b><span>No confession recorded yet</span><small>Record a past one below, or finish a confession with the button here.</small></div>';
+    const items = citems.slice().sort((a, b) => a.created - b.created);
+    $('#confBody').innerHTML = `${hero}
+      <div class="tiles3"><div class="stile"><b>${arch.length}</b><span>Recorded</span></div><div class="stile"><b>${items.length}</b><span>On your list</span></div><div class="stile"><b>${avg}</b><span>Avg days apart</span></div></div>
+      <button class="btn primary big" id="cGo">I'm going to confession</button>
+      <div class="sec"><h2>My list for next confession</h2>
+        <div class="addrow"><input id="cNew" type="text" placeholder="Add something to confess" autocomplete="off" aria-label="Add something to confess" enterkeyhint="done"><button class="btn" id="cAdd">Add</button></div>
+        ${items.length ? `<div class="rows" id="cRows">${items.map(x => `<div class="crow" data-id="${x.id}"><span class="ct">${esc(x.text)}</span><button class="ci" data-edit aria-label="Edit">${ic('edit', 16)}</button><button class="ci" data-del aria-label="Remove">${ic('x', 16)}</button></div>`).join('')}</div>` : '<p class="note">Nothing on your list yet. Add things as you remember them.</p>'}
+      </div>
+      <div class="sec"><h2>Prayer cards for confession</h2><div class="rows">${CSLOTS.map(([k, l]) => { const c = cards.find(x => x.id === conf[k]); return `<div class="slotrow"><div class="sl"><b>${l}</b><span>${c ? esc(c.title) : 'Not chosen'}</span></div><button class="btn sm" data-slot="${k}">${c ? 'Change' : 'Choose'}</button></div>`; }).join('')}</div></div>
+      <div class="sec"><h2>Past confessions</h2>
+        ${arch.length ? `<div class="rows">${arch.map(e => `<details class="arch"><summary><span>${esc(longDate(e.date))}</span><span class="l">${e.items.length} ${e.items.length === 1 ? 'item' : 'items'}</span></summary><div class="abody">${e.items.length ? `<ul>${e.items.map(i => `<li>${esc(i.text)}</li>`).join('')}</ul>` : '<p class="note">No items were recorded.</p>'}<button class="btn danger sm" data-adel="${e.id}">Delete this entry</button></div></details>`).join('')}</div>` : '<p class="note">Confessions you finish here are archived with their lists.</p>'}
+        <p class="note" style="margin:12px 0 6px">Record a past confession date</p>
+        <div class="addrow"><input id="cPast" type="date" max="${iso(new Date())}" aria-label="Date of past confession"><button class="btn" id="cPastAdd">Add</button></div>
+      </div>`;
+  }
+  async function addCItem() {
+    const i = $('#cNew'), v = i.value.trim(); if (!v) return;
+    const x = { id: uid(), text: v, created: Date.now() }; citems.push(x); await persist('citems', x);
+    renderConf(); $('#cNew').focus();
+  }
+  $('#confBody').addEventListener('click', async e => {
+    const tg = e.target;
+    if (tg.closest('#cGo')) { startFlow(); return; }
+    if (tg.closest('#cAdd')) { addCItem(); return; }
+    const sb = tg.closest('[data-slot]');
+    if (sb) { const k = sb.dataset.slot; openCardPick(k, CSLOTS.find(s => s[0] === k)[1], renderConf); return; }
+    const ad = tg.closest('[data-adel]');
+    if (ad) {
+      if (!ad.dataset.armed) { ad.dataset.armed = '1'; ad.textContent = 'Tap again to delete'; setTimeout(() => { if (ad.isConnected) { delete ad.dataset.armed; ad.textContent = 'Delete this entry'; } }, 3000); return; }
+      cdone = cdone.filter(x => x.id !== ad.dataset.adel); await unpersist('cdone', ad.dataset.adel); renderTop(); renderConf(); return;
+    }
+    if (tg.closest('#cPastAdd')) {
+      const v = $('#cPast').value; if (!v) { toast('Pick a date first.'); return; }
+      const en = { id: uid(), date: v, ts: Date.now(), items: [] }; cdone.push(en); await persist('cdone', en); renderTop(); renderConf(); toast('Confession recorded.'); return;
+    }
+    const row = tg.closest('.crow'); if (!row) return; const x = citems.find(i => i.id === row.dataset.id); if (!x) return;
+    if (tg.closest('[data-del]')) { citems = citems.filter(i => i !== x); await unpersist('citems', x.id); renderConf(); }
+    else if (tg.closest('[data-edit]')) { row.innerHTML = `<input class="einput" value="${esc(x.text)}" aria-label="Edit item"><button class="ci" data-save aria-label="Save">${ic('check', 18)}</button>`; const inp = row.querySelector('input'); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    else if (tg.closest('[data-save]')) { saveCEdit(row, x); }
+  });
+  async function saveCEdit(row, x) { const v = row.querySelector('input').value.trim(); if (v) { x.text = v; await persist('citems', x); } renderConf(); }
+  $('#confBody').addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    if (e.target.id === 'cNew') { e.preventDefault(); addCItem(); }
+    else if (e.target.classList.contains('einput')) { e.preventDefault(); const row = e.target.closest('.crow'); saveCEdit(row, citems.find(i => i.id === row.dataset.id)); }
+  });
+
+  /* card chooser (single select) */
+  let cpSlot = null, cpCb = null;
+  function openCardPick(slot, label, cb) { cpSlot = slot; cpCb = cb; $('#cpHead').textContent = label; $('#cpSearch').value = ''; renderCP(); $('#cpick').hidden = false; }
+  function renderCP() {
+    const t = $('#cpSearch').value.trim().toLowerCase(), l = cards.filter(c => !t || haystack(c).includes(t));
+    $('#cpList').innerHTML = l.length ? l.map(c => `<button type="button" class="prow" data-id="${c.id}" aria-pressed="${conf[cpSlot] === c.id}">${thumbHTML(c, 'pth')}<span class="ptt">${esc(c.title)}</span><span class="pck">${ic('check', 14)}</span></button>`).join('') : `<p class="note" style="padding:12px">${cards.length ? 'No cards match.' : 'Add cards to your catalog first.'}</p>`;
+  }
+  async function pickDone(id) { conf[cpSlot] = id; await persist('meta', conf); $('#cpick').hidden = true; if (cpCb) cpCb(); }
+  $('#cpSearch').addEventListener('input', renderCP);
+  $('#cpList').addEventListener('click', e => { const b = e.target.closest('.prow'); if (b) pickDone(b.dataset.id); });
+  $('#cpClear').onclick = () => pickDone('');
+  $('#cpCancel').onclick = () => { $('#cpick').hidden = true; };
+
+  /* guided flow: before, in confession, after */
+  const CSTEPS = [
+    { key: 'before', title: 'Before confession', name: 'prayer before confession', btn: "I'm in confession" },
+    { key: 'contrition', title: 'In confession', name: 'act of contrition', btn: "I've confessed" },
+    { key: 'after', title: 'After confession', name: 'prayer after confession', btn: 'Done' }
+  ];
+  let cfStep = 0, lastArch = null;
+  function startFlow() { cfStep = 0; lastArch = null; $('#cfPanel').hidden = true; $('#confFlow').hidden = false; renderFlow(); syncActive(); }
+  function closeFlow() { $('#confFlow').hidden = true; lastArch = null; syncActive(); if (view === 'confession') { renderTop(); renderConf(); } }
+  function renderFlow() {
+    const s = CSTEPS[cfStep], c = cards.find(x => x.id === conf[s.key]);
+    $('#cfStep').textContent = s.title; $('#cfNext').textContent = s.btn;
+    $('#cfDeck').hidden = !c; $('#cfEmpty').hidden = !!c;
+    if (c) cfdeck.set([c], 0);
+    else $('#cfEmpty').innerHTML = `<h2>No card chosen</h2><p>Choose your ${s.name} from your catalog.</p><button class="btn primary" id="cfChoose">Choose a card</button>`;
+    $('#cfUndo').hidden = !(cfStep === 2 && lastArch); $('#cfList').hidden = cfStep === 2; if (cfStep === 2) $('#cfPanel').hidden = true;
+    renderPanel();
+  }
+  function renderPanel() {
+    const items = citems.slice().sort((a, b) => a.created - b.created);
+    $('#cfPanel').innerHTML = items.length ? items.map(x => `<div class="crow"><span class="ct">${esc(x.text)}</span></div>`).join('') : '<div class="crow"><span class="ct" style="color:var(--muted)">Your list is empty.</span></div>';
+  }
+  $('#cfEmpty').addEventListener('click', e => { if (e.target.closest('#cfChoose')) { const s = CSTEPS[cfStep]; openCardPick(s.key, CSLOTS.find(x => x[0] === s.key)[1], renderFlow); } });
+  $('#cfList').onclick = () => { const p = $('#cfPanel'); p.hidden = !p.hidden; $('#cfList').textContent = p.hidden ? 'My list' : 'Hide list'; };
+  $('#cfClose').onclick = closeFlow;
+  $('#cfNext').onclick = async () => {
+    if (cfStep === 0) cfStep = 1;
+    else if (cfStep === 1) {
+      const en = { id: uid(), date: iso(new Date()), ts: Date.now(), items: citems.map(x => ({ ...x })) };
+      cdone.push(en); await persist('cdone', en); for (const x of citems) await unpersist('citems', x.id); citems = []; lastArch = en; cfStep = 2; $('#cfList').textContent = 'My list';
+    } else { closeFlow(); return; }
+    renderFlow();
+  };
+  $('#cfUndo').onclick = async () => {
+    if (!lastArch) return;
+    cdone = cdone.filter(e => e.id !== lastArch.id); await unpersist('cdone', lastArch.id);
+    for (const x of lastArch.items) { citems.push(x); await persist('citems', x); }
+    lastArch = null; cfStep = 1; renderFlow(); toast('Undone. Your list is back.');
+  };
+
   /* ---------- backup ---------- */
   function openBackup() { const n = cards.filter(c => c.remindTime && isScheduled(c)).length; $('#remCount').textContent = n ? `${n} ${n > 1 ? 'cards have' : 'card has'} a reminder.` : 'No cards have a reminder yet.'; $('#backup').hidden = false; $('#bkText').value = ''; active = null; }
   $('#bkClose').onclick = () => { $('#backup').hidden = true; syncActive(); };
   $('#bkMake').onclick = async () => {
-    const t = JSON.stringify({ app: 'prayer-cards', v: 2, cards, ints, log }), ta = $('#bkText'); ta.value = t; ta.focus(); ta.select();
+    const t = JSON.stringify({ app: 'prayer-cards', v: 3, cards, ints, log, citems, cdone, conf }), ta = $('#bkText'); ta.value = t; ta.focus(); ta.select();
     try { await navigator.clipboard.writeText(t); toast('Backup copied. Paste it somewhere safe.'); } catch (e) { toast('Backup is in the box. Select all and copy it.'); }
   };
   $('#bkRestore').onclick = async () => {
     try {
       const d = JSON.parse($('#bkText').value), list = (d.cards || []).filter(c => c && c.id && (c.title || c.img));
       const il = (d.ints || []).filter(x => x && x.id), ll = (d.log || []).filter(x => x && x.id);
-      if (!list.length && !il.length && !ll.length) throw 0;
+      const ci = (d.citems || []).filter(x => x && x.id), cd = (d.cdone || []).filter(x => x && x.id);
+      if (!list.length && !il.length && !ll.length && !ci.length && !cd.length) throw 0;
       for (const x of il) { const k = ints.findIndex(y => y.id === x.id); k >= 0 ? ints[k] = x : ints.push(x); await persist('intentions', x); }
       for (const x of ll) { if (!log.some(y => y.id === x.id)) { log.push(x); await persist('log', x); } }
+      for (const x of ci) { if (!citems.some(y => y.id === x.id)) { citems.push(x); await persist('citems', x); } }
+      for (const x of cd) { if (!cdone.some(y => y.id === x.id)) { cdone.push(x); await persist('cdone', x); } }
+      if (d.conf && d.conf.id) { conf = { ...conf, ...d.conf }; await persist('meta', conf); }
       for (const c of list) { const k = cards.findIndex(x => x.id === c.id); k >= 0 ? cards[k] = c : cards.push(c); await persist('cards', c); }
       sortCards(); refreshAll(); toast(`Restored ${list.length} ${list.length === 1 ? 'card' : 'cards'}, ${il.length} requests, ${ll.length} log entries.`);
     } catch (e) { toast('That text is not a valid backup.'); }
@@ -881,7 +1056,7 @@
   (async function init() {
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
-    try { db = await idb.open(); cards = await idb.all('cards'); log = await idb.all('log'); ints = await idb.all('intentions'); } catch (e) { db = null; toast('Storage is unavailable. Cards will be lost when you close this page.'); }
+    try { db = await idb.open(); cards = await idb.all('cards'); log = await idb.all('log'); ints = await idb.all('intentions'); citems = await idb.all('citems'); cdone = await idb.all('cdone'); const mt = (await idb.all('meta')).find(m => m.id === 'conf-settings'); if (mt) conf = { ...conf, ...mt }; } catch (e) { db = null; toast('Storage is unavailable. Cards will be lost when you close this page.'); }
     let seeded = false; try { seeded = localStorage.getItem('pc-seeded') === '1'; } catch (e) {}
     if (!cards.length && !seeded) { cards = SAMPLES.map(sampleCard); for (const c of cards) await persist('cards', c); }
     try { localStorage.setItem('pc-seeded', '1'); } catch (e) {}
