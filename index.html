@@ -315,6 +315,12 @@
         <div class="daterow"><div class="field" style="flex:1"><input id="dateIn" type="date" aria-label="Pick a date"></div><button class="btn" type="button" id="dateAdd">Add date</button></div>
         <div class="dchips" id="dchips"></div>
       </fieldset>
+      <fieldset>
+        <legend>Reminder time</legend>
+        <div class="daterow"><div class="field" style="flex:1"><input id="fTime" type="time" aria-label="Reminder time"></div><button class="btn" type="button" id="timeClear">Clear</button></div>
+        <p class="note">The reminder repeats on the days and dates chosen above. It is added to your phone's calendar, which sends the alert.</p>
+        <button class="btn" type="button" id="addCal">Add this reminder to calendar</button>
+      </fieldset>
       <button class="btn danger" type="button" id="edDelete" hidden>Delete card</button>
     </div>
   </div>
@@ -340,8 +346,9 @@
 
 <div id="backup" class="overlay" hidden role="dialog" aria-modal="true" aria-label="Backup">
   <div class="inner-wrap">
-    <div class="obar"><span style="width:52px"></span><h2>Backup</h2><button class="txtbtn strong" id="bkClose">Done</button></div>
+    <div class="obar"><span style="width:52px"></span><h2>Backup and reminders</h2><button class="txtbtn strong" id="bkClose">Done</button></div>
     <div class="obody">
+      <div class="field"><label>Reminders</label><p class="note">Give a card a reminder time in its edit screen. Then add every reminder to your phone's calendar. They repeat on the days you scheduled and alert you at that time.</p><button class="btn primary" id="remAll" style="align-self:flex-start">Add all reminders to calendar</button><p class="note" id="remCount"></p></div>
       <p class="note">Your cards are stored in this browser on this device. Clearing site data removes them. Make a backup now and then, and paste it into a note or message to yourself.</p>
       <div class="btnrow" style="justify-content:flex-start"><button class="btn primary" id="bkMake">Create backup</button><button class="btn" id="bkRestore">Restore from text</button></div>
       <div class="field"><label for="bkText">Backup text</label><textarea id="bkText" placeholder="Backup text appears here. To restore, paste it here and tap Restore."></textarea></div>
@@ -403,11 +410,13 @@
   /* ---------- scheduling helpers ---------- */
   const onDay = (c, d) => (c.days || []).includes(d.getDay()) || (c.dates || []).includes(iso(d));
   const isScheduled = c => (c.days || []).length > 0 || (c.dates || []).length > 0;
+  const fmtTime = s => { const [h, m] = s.split(':').map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); };
   function schedLabel(c) {
     const d = c.days || [], p = [];
     if (d.length === 7) p.push('Daily'); else if (d.length) p.push(d.map(i => DAYS[i]).join(' '));
     if ((c.dates || []).length) p.push(c.dates.length + (c.dates.length > 1 ? ' dates' : ' date'));
-    return p.join(' + ') || 'Unscheduled';
+    const base = p.join(' + ') || 'Unscheduled';
+    return c.remindTime && p.length ? `${base} · ${fmtTime(c.remindTime)}` : base;
   }
   const haystack = c => [c.title, c.prayer, (c.tags || []).join(' '), schedLabel(c), (c.days || []).map(i => DAYL[i]).join(' ')].join(' ').toLowerCase();
 
@@ -642,7 +651,7 @@
       : { id: uid(), title: '', prayer: '', tags: [], days: [], dates: [], img: '', thumb: '', fit: 'cover', titleOnFront: false, created: Date.now() };
     field('edHead').textContent = isNew ? 'New card' : 'Edit card';
     field('fTitle').value = draft.title; field('fPrayer').value = draft.prayer; field('fTags').value = draft.tags.filter(t => t !== 'sample' || true).join(', ');
-    field('onFront').checked = !!draft.titleOnFront; field('dateIn').value = '';
+    field('onFront').checked = !!draft.titleOnFront; field('dateIn').value = ''; field('fTime').value = draft.remindTime || '';
     field('edDelete').hidden = isNew; resetDelete();
     renderImg(); renderSched();
     $('#editor').hidden = false; $('#editor').querySelector('.obody').scrollTop = 0; syncActive(); active = null;
@@ -693,7 +702,7 @@
   field('edSave').onclick = async () => {
     draft.title = field('fTitle').value.trim(); draft.prayer = field('fPrayer').value.trim();
     draft.tags = [...new Set(field('fTags').value.split(',').map(t => t.trim()).filter(Boolean))];
-    draft.titleOnFront = field('onFront').checked;
+    draft.titleOnFront = field('onFront').checked; draft.remindTime = field('fTime').value;
     if (!draft.title) draft.title = draft.prayer ? draft.prayer.split(/\s+/).slice(0, 4).join(' ') + '…' : '';
     if (!draft.title && !draft.img) { toast('Add a title, a prayer or an image first.'); return; }
     if (!draft.title) draft.title = 'Untitled';
@@ -797,8 +806,53 @@
       ${rowsI.length ? `<div class="sec"><h2>Prayer list (days prayed)</h2><div class="rows">${rowsI.map(row).join('')}</div></div>` : ''}`;
   }
 
+  /* ---------- reminders (calendar export) ---------- */
+  const ICS_DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  const icsEsc = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  const icsFold = l => { const o = []; while (l.length > 60) { o.push(l.slice(0, 60)); l = ' ' + l.slice(60); } o.push(l); return o.join('\r\n'); };
+  const icsDT = (d, hh, mm) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(hh)}${pad(mm)}00`;
+  function buildICS(list) {
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), seq = Math.floor(Date.now() / 60000);
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Prayer Cards//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+    const today0 = new Date(); today0.setHours(0, 0, 0, 0);
+    const ev = (c, uid, start, rrule) => {
+      const [hh, mm] = c.remindTime.split(':').map(Number), end = new Date(start.getFullYear(), start.getMonth(), start.getDate(), hh, mm + 15);
+      L.push('BEGIN:VEVENT', `UID:${uid}@prayercards`, `DTSTAMP:${stamp}`, `SEQUENCE:${seq}`, `DTSTART:${icsDT(start, hh, mm)}`, `DTEND:${icsDT(end, end.getHours(), end.getMinutes())}`,
+        `SUMMARY:${icsEsc('Pray: ' + c.title)}`, `DESCRIPTION:${icsEsc((c.prayer || '').slice(0, 600))}`);
+      if (rrule) L.push(rrule);
+      L.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc('Time to pray: ' + c.title)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
+    };
+    list.forEach(c => {
+      const days = (c.days || []).slice().sort();
+      if (days.length) {
+        let s = new Date(today0); for (let k = 0; k < 7 && !days.includes(s.getDay()); k++) s.setDate(s.getDate() + 1);
+        ev(c, `card-${c.id}-weekly`, s, `RRULE:FREQ=WEEKLY;BYDAY=${days.map(d => ICS_DAYS[d]).join(',')}`);
+      }
+      (c.dates || []).filter(d => d >= iso(today0) && !days.includes(parseISO(d).getDay())).forEach(d => ev(c, `card-${c.id}-${d}`, parseISO(d), ''));
+    });
+    L.push('END:VCALENDAR');
+    return L.map(icsFold).join('\r\n') + '\r\n';
+  }
+  async function exportICS(list) {
+    const ok = list.filter(c => c.remindTime && isScheduled(c));
+    if (!ok.length) { toast('No reminders to add yet. Set a time and a day on a card first.'); return; }
+    const file = new File([buildICS(ok)], 'prayer-reminders.ics', { type: 'text/calendar' });
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Prayer reminders' }); return; } }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Open the downloaded file to add the reminders to your calendar.');
+  }
+  field('timeClear').onclick = () => { field('fTime').value = ''; };
+  field('addCal').onclick = () => {
+    const c = { ...draft, title: field('fTitle').value.trim() || draft.title || 'Prayer', prayer: field('fPrayer').value.trim(), remindTime: field('fTime').value };
+    if (!c.remindTime) { toast('Pick a reminder time first.'); return; }
+    if (!isScheduled(c)) { toast('Choose days or dates for this card first.'); return; }
+    exportICS([c]);
+  };
+  $('#remAll').onclick = () => exportICS(cards);
+
   /* ---------- backup ---------- */
-  function openBackup() { $('#backup').hidden = false; $('#bkText').value = ''; active = null; }
+  function openBackup() { const n = cards.filter(c => c.remindTime && isScheduled(c)).length; $('#remCount').textContent = n ? `${n} ${n > 1 ? 'cards have' : 'card has'} a reminder.` : 'No cards have a reminder yet.'; $('#backup').hidden = false; $('#bkText').value = ''; active = null; }
   $('#bkClose').onclick = () => { $('#backup').hidden = true; syncActive(); };
   $('#bkMake').onclick = async () => {
     const t = JSON.stringify({ app: 'prayer-cards', v: 2, cards, ints, log }), ta = $('#bkText'); ta.value = t; ta.focus(); ta.select();
