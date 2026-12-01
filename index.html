@@ -404,7 +404,10 @@
       <div class="field"><label>Reminders</label><p class="note">Give a card a reminder time in its edit screen. Then add every reminder to your phone's calendar. They repeat on the days you scheduled and alert you at that time.</p><button class="btn primary" id="remAll" style="align-self:flex-start">Add all reminders to calendar</button><p class="note" id="remCount"></p></div>
       <div class="field"><label>App version</label><p class="note">Version <span id="appVer"></span>. If you expect newer features, check for updates while online.</p><button class="btn" id="updBtn" style="align-self:flex-start">Check for updates</button></div>
       <p class="note">Your cards are stored in this browser on this device. Clearing site data removes them. Make a backup now and then, and paste it into a note or message to yourself.</p>
-      <div class="btnrow" style="justify-content:flex-start"><button class="btn primary" id="bkMake">Create backup</button><button class="btn" id="bkRestore">Restore from text</button></div>
+      <div class="btnrow" style="justify-content:flex-start"><button class="btn primary" id="bkFile">Save backup file</button><button class="btn" id="bkPickBtn">Restore from file</button></div>
+      <input id="bkPick" type="file" hidden>
+      <p class="note">Or copy and paste the backup as text. This can be too long when you have many images.</p>
+      <div class="btnrow" style="justify-content:flex-start"><button class="btn" id="bkMake">Copy backup text</button><button class="btn" id="bkRestore">Restore from text</button></div>
       <div class="field"><label for="bkText">Backup text</label><textarea id="bkText" placeholder="Backup text appears here. To restore, paste it here and tap Restore."></textarea></div>
     </div>
   </div>
@@ -1024,7 +1027,7 @@
   };
 
   /* ---------- backup ---------- */
-  const APP_VERSION = '6';
+  const APP_VERSION = '7';
   $('#appVer').textContent = APP_VERSION;
   $('#updBtn').onclick = async () => {
     toast('Checking for updates…');
@@ -1033,13 +1036,28 @@
   };
   function openBackup() { const n = cards.filter(c => c.remindTime && isScheduled(c)).length; $('#remCount').textContent = n ? `${n} ${n > 1 ? 'cards have' : 'card has'} a reminder.` : 'No cards have a reminder yet.'; $('#backup').hidden = false; $('#bkText').value = ''; active = null; }
   $('#bkClose').onclick = () => { $('#backup').hidden = true; syncActive(); };
+  const backupText = () => JSON.stringify({ app: 'prayer-cards', v: 3, cards, ints, log, citems, cdone, conf });
+  $('#bkFile').onclick = async () => {
+    const file = new File([backupText()], `prayer-cards-backup-${iso(new Date())}.json`, { type: 'application/json' });
+    if (matchMedia('(pointer: coarse)').matches) {
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Prayer Cards backup' }); return; } }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Backup file saved to your downloads.');
+  };
+  $('#bkPickBtn').onclick = () => $('#bkPick').click();
+  $('#bkPick').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { await restoreText(await f.text()); } catch (err) { toast('Could not read that file.'); }
+  });
   $('#bkMake').onclick = async () => {
-    const t = JSON.stringify({ app: 'prayer-cards', v: 3, cards, ints, log, citems, cdone, conf }), ta = $('#bkText'); ta.value = t; ta.focus(); ta.select();
+    const t = backupText(), ta = $('#bkText'); ta.value = t; ta.focus(); ta.select();
     try { await navigator.clipboard.writeText(t); toast('Backup copied. Paste it somewhere safe.'); } catch (e) { toast('Backup is in the box. Select all and copy it.'); }
   };
-  $('#bkRestore').onclick = async () => {
+  async function restoreText(txt) {
     try {
-      const d = JSON.parse($('#bkText').value), list = (d.cards || []).filter(c => c && c.id && (c.title || c.img));
+      const d = JSON.parse(txt), list = (d.cards || []).filter(c => c && c.id && (c.title || c.img));
       const il = (d.ints || []).filter(x => x && x.id), ll = (d.log || []).filter(x => x && x.id);
       const ci = (d.citems || []).filter(x => x && x.id), cd = (d.cdone || []).filter(x => x && x.id);
       if (!list.length && !il.length && !ll.length && !ci.length && !cd.length) throw 0;
@@ -1050,8 +1068,9 @@
       if (d.conf && d.conf.id) { conf = { ...conf, ...d.conf }; await persist('meta', conf); }
       for (const c of list) { const k = cards.findIndex(x => x.id === c.id); k >= 0 ? cards[k] = c : cards.push(c); await persist('cards', c); }
       sortCards(); refreshAll(); toast(`Restored ${list.length} ${list.length === 1 ? 'card' : 'cards'}, ${il.length} requests, ${ll.length} log entries.`);
-    } catch (e) { toast('That text is not a valid backup.'); }
-  };
+    } catch (e) { toast('That is not a valid backup.'); }
+  }
+  $('#bkRestore').onclick = () => restoreText($('#bkText').value);
 
   /* ---------- misc ---------- */
   let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2400); }
