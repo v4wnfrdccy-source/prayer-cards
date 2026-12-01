@@ -402,6 +402,7 @@
     <div class="obar"><span style="width:52px"></span><h2>Backup and reminders</h2><button class="txtbtn strong" id="bkClose">Done</button></div>
     <div class="obody">
       <div class="field"><label>Reminders</label><p class="note">Give a card a reminder time in its edit screen. Then add every reminder to your phone's calendar. They repeat on the days you scheduled and alert you at that time.</p><button class="btn primary" id="remAll" style="align-self:flex-start">Add all reminders to calendar</button><p class="note" id="remCount"></p></div>
+      <div class="field"><label>App version</label><p class="note">Version <span id="appVer"></span>. If you expect newer features, check for updates while online.</p><button class="btn" id="updBtn" style="align-self:flex-start">Check for updates</button></div>
       <p class="note">Your cards are stored in this browser on this device. Clearing site data removes them. Make a backup now and then, and paste it into a note or message to yourself.</p>
       <div class="btnrow" style="justify-content:flex-start"><button class="btn primary" id="bkMake">Create backup</button><button class="btn" id="bkRestore">Restore from text</button></div>
       <div class="field"><label for="bkText">Backup text</label><textarea id="bkText" placeholder="Backup text appears here. To restore, paste it here and tap Restore."></textarea></div>
@@ -1023,6 +1024,13 @@
   };
 
   /* ---------- backup ---------- */
+  const APP_VERSION = '6';
+  $('#appVer').textContent = APP_VERSION;
+  $('#updBtn').onclick = async () => {
+    toast('Checking for updates…');
+    try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {}
+    setTimeout(() => location.reload(), 1500);
+  };
   function openBackup() { const n = cards.filter(c => c.remindTime && isScheduled(c)).length; $('#remCount').textContent = n ? `${n} ${n > 1 ? 'cards have' : 'card has'} a reminder.` : 'No cards have a reminder yet.'; $('#backup').hidden = false; $('#bkText').value = ''; active = null; }
   $('#bkClose').onclick = () => { $('#backup').hidden = true; syncActive(); };
   $('#bkMake').onclick = async () => {
@@ -1054,7 +1062,15 @@
   });
 
   (async function init() {
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      const had = !!navigator.serviceWorker.controller; let rl = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!had || rl) return;
+        if (document.querySelector('.overlay:not([hidden])')) { toast('Update ready. Close and reopen the app to use it.'); return; }
+        rl = true; location.reload();
+      });
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+    }
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
     try { db = await idb.open(); cards = await idb.all('cards'); log = await idb.all('log'); ints = await idb.all('intentions'); citems = await idb.all('citems'); cdone = await idb.all('cdone'); const mt = (await idb.all('meta')).find(m => m.id === 'conf-settings'); if (mt) conf = { ...conf, ...mt }; } catch (e) { db = null; toast('Storage is unavailable. Cards will be lost when you close this page.'); }
     let seeded = false; try { seeded = localStorage.getItem('pc-seeded') === '1'; } catch (e) {}
